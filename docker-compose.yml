@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: living_world
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  simulation:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      HOST: 0.0.0.0
+      PORT: 8080
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/living_world
+      # Required from .env or shell environment — no insecure hardcoded fallback.
+      APP_ACCESS_CODE: ${APP_ACCESS_CODE:?Set APP_ACCESS_CODE in .env before running docker compose}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      WORLD_START_DATE: ${WORLD_START_DATE:-0844-04-01T08:00:00}
+      MAP_WIDTH: 160
+      MAP_HEIGHT: 160
+      BASE_GAME_MINUTES_PER_REAL_SECOND: 1.0
+      AUTOSAVE_INTERVAL_SECONDS: 30
+      STATIC_DIR: /app/public
+    ports:
+      - "8080:8080"
+
+volumes:
+  pg_data:

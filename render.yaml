@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: living-world-shiganshina
+    runtime: static
+    rootDir: browser-edition
+    buildCommand: npm ci --no-audit --no-fund && npm run build:web
+    staticPublishPath: apps/web/dist
+    envVars:
+      - key: VITE_BROWSER_EDITION
+        value: "true"

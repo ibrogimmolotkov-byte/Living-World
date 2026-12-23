@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+target/
+dist/
+build/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs & temp
+*.log
+.DS_Store
+Thumbs.db
+coverage/
+.vite/

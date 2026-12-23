@@ -1,0 +1,17 @@
+{
+  "name": "living-world",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "packages/shared-types",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace=@living-world/web run dev",
+    "build:web": "npm --workspace=@living-world/web run build",
+    "typecheck": "npm --workspace=@living-world/shared-types run typecheck && npm --workspace=@living-world/web run typecheck",
+    "lint": "npm --workspace=@living-world/web run lint",
+    "test": "npm --workspace=@living-world/web run test",
+    "test:web": "npm --workspace=@living-world/web run test"
+  }
+}

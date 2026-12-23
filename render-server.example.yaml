@@ -1,0 +1,46 @@
+# Render Blueprint — zero-PC iPhone-only cloud deployment
+# Note on Render Free tier:
+# - Free PostgreSQL expires after 30 days; upgrade DB or attach Neon/Supabase for long-term saves.
+# - Free Web Service sleeps after 15m idle; upgrade to Starter for 24/7 continuous simulation.
+services:
+  - type: web
+    name: living-world-shiganshina
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: "production"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: living-world-db
+          property: connectionString
+      - key: APP_ACCESS_CODE
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://living-world-shiganshina.onrender.com"
+      # Leave empty until exact verified reverse-proxy IP addresses are confirmed by your hosting provider.
+      # Never use 0.0.0.0/0 or invent proxy IPs. When empty, the backend uses the TCP peer IP.
+      - key: TRUSTED_PROXIES
+        value: ""
+      - key: WORLD_START_DATE
+        value: "0844-04-01T08:00:00"
+      - key: MAP_WIDTH
+        value: "160"
+      - key: MAP_HEIGHT
+        value: "160"
+      - key: BASE_GAME_MINUTES_PER_REAL_SECOND
+        value: "1.0"
+      - key: AUTOSAVE_INTERVAL_SECONDS
+        value: "30"
+
+databases:
+  - name: living-world-db
+    plan: free
+    databaseName: living_world
+    user: living_world
